@@ -1,25 +1,27 @@
 ---
 title: "AVIS (Autonomous Vision-based Indoor Search) Drone Project Plan"
-subtitle: "SUVLab Team"
-titlepage: "true"
+titlepage: true
 titlepage-background: "imgs/bgimg.png"
 titlepage-text-color: "800000"
 titlepage-rule-color: "800000"
 titlepage-rule-height: 2
-titlepage-title-vspace: 4cm
-margin-top: 3cm
-margin-bottom: 3cm
+titlepage-title-vspace: 6cm 
+margin-top: 2.5cm
+margin-bottom: 2.5cm
 margin-left: 2.0cm
 margin-right: 2.0cm
 heading-color: "002060"
+titlepage-logo: "imgs/cbnu_logo.png"
+logo-width: 60mm
 table-use-row-colors: true
 toc: true
 toc-own-page: true
-numbersections: true
-chapter-divider: true
-author: [SUVLab]
+author: ["SUVLab"]
+date: "2026. 05."
 subject: "Markdown"
 keywords: [plan, avis]
+numbersections: true
+chapter-divider: true
 lang: "ko"
 mainfont: "Noto Serif CJK KR"
 CJKmainfont: "Noto Serif CJK KR"
