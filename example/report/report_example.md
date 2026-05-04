@@ -2,27 +2,31 @@
 title: "AVIS (Autonomous Vision-based Indoor Search) Drone Project Plan"
 subtitle: "SUVLab Team"
 titlepage: "true"
-# titlepage-color: "800000"
+titlepage-background: "imgs/bgimg.png"
 titlepage-text-color: "800000"
 titlepage-rule-color: "800000"
 titlepage-rule-height: 2
-# titlepage-logo: "imgs/logo_black1.png"
-# logo-width: 60mm
-# watermark: "SUVLab"
+titlepage-title-vspace: 4cm
+margin-top: 3cm
+margin-bottom: 3cm
+margin-left: 2.0cm
+margin-right: 2.0cm
+heading-color: "002060"
 table-use-row-colors: true
 toc: true
 toc-own-page: true
+numbersections: true
+chapter-divider: true
 author: [SUVLab]
-# date: "2026.04.18"
 subject: "Markdown"
 keywords: [plan, avis]
-numbersections: true
 lang: "ko"
 mainfont: "Noto Serif CJK KR"
 CJKmainfont: "Noto Serif CJK KR"
 ...
 
 
+\newpage
 # Introduction
 
 
@@ -61,4 +65,18 @@ CJKmainfont: "Noto Serif CJK KR"
 
 경로점 위치 추정의 경우 수평 오차 0.5m 이내를 최고 등급(상)으로 평가하며, Line Tracing은 고도 유지 정도 및 구획선 이탈 정도에 따라 차등 점수가 부여된다.
 하드웨어 및 소프트웨어를 자체 개발한 팀에게는 최대 50점의 가산점이 주어진다.
+
+## Objectives
+
+\newpage
+# System Architecture
+
+
+## Hardware 
+
+
+## Software
+
+소프트웨어 아키텍처는 **Mission Computer (Jetson ORIN)** 와 **FCC (Pixhawk v6x)** 로 구성된 이중 처리 구조를 채택한다. 두 플랫폼은 **Zenoh Router 또는 XRCE Agent** 를 통해 통신하며, Jetson ORIN에서 인식·위치추정·계획·제어 알고리즘을 실행하고 FCC에 명령을 전달하여 실제 비행을 수행한다.
+
 

@@ -101,7 +101,14 @@ $endif$
 $if(geometry)$
 \usepackage[$for(geometry)$$geometry$$sep$,$endfor$]{geometry}
 $else$
-\usepackage[margin=2.5cm,includehead=true,includefoot=true,centering,$for(geometry)$$geometry$$sep$,$endfor$]{geometry}
+\usepackage[
+  top=$if(margin-top)$$margin-top$$else$2.5cm$endif$,
+  bottom=$if(margin-bottom)$$margin-bottom$$else$2.5cm$endif$,
+  left=$if(margin-left)$$margin-left$$else$2.5cm$endif$,
+  right=$if(margin-right)$$margin-right$$else$2.5cm$endif$,
+  headsep=$if(headsep)$$headsep$$else$0.5cm$endif$,
+  footskip=$if(footskip)$$footskip$$else$0.9cm$endif$,
+  includehead=true,includefoot=true,centering]{geometry}
 $endif$
 \usepackage{amsmath,amssymb}
 $if(cancel)$
@@ -204,12 +211,12 @@ $endif$
 $if(CJKmainfont)$
   \ifXeTeX
     \usepackage{xeCJK}
-    \setCJKmainfont[$for(CJKoptions)$$CJKoptions$$sep$,$endfor$]{$CJKmainfont$}
+    \setCJKmainfont[$for(CJKoptions)$$CJKoptions$$sep$,$endfor$$if(letter-spacing)$$if(CJKoptions)$,$endif$LetterSpace=$letter-spacing$$endif$]{$CJKmainfont$}
 $if(CJKsansfont)$
-    \setCJKsansfont[$for(CJKoptions)$$CJKoptions$$sep$,$endfor$]{$CJKsansfont$}
+    \setCJKsansfont[$for(CJKoptions)$$CJKoptions$$sep$,$endfor$$if(letter-spacing)$$if(CJKoptions)$,$endif$LetterSpace=$letter-spacing$$endif$]{$CJKsansfont$}
 $endif$
 $if(CJKmonofont)$
-    \setCJKmonofont[$for(CJKoptions)$$CJKoptions$$sep$,$endfor$]{$CJKmonofont$}
+    \setCJKmonofont[$for(CJKoptions)$$CJKoptions$$sep$,$endfor$$if(letter-spacing)$$if(CJKoptions)$,$endif$LetterSpace=$letter-spacing$$endif$]{$CJKmonofont$}
 $endif$
   \fi
 $endif$
@@ -625,12 +632,17 @@ $endif$
 $if(titlepage)$
 \usepackage{pagecolor}
 \usepackage{afterpage}
-$if(titlepage-background)$
 \usepackage{tikz}
-$endif$
 $if(geometry)$
 $else$
-\usepackage[margin=2.5cm,includehead=true,includefoot=true,centering]{geometry}
+\usepackage[
+  top=$if(margin-top)$$margin-top$$else$2.5cm$endif$,
+  bottom=$if(margin-bottom)$$margin-bottom$$else$2.5cm$endif$,
+  left=$if(margin-left)$$margin-left$$else$2.5cm$endif$,
+  right=$if(margin-right)$$margin-right$$else$2.5cm$endif$,
+  headsep=$if(headsep)$$headsep$$else$0.5cm$endif$,
+  footskip=$if(footskip)$$footskip$$else$0.9cm$endif$,
+  includehead=true,includefoot=true,centering]{geometry}
 $endif$
 $endif$
 
@@ -710,10 +722,16 @@ $endif$
 %
 % heading color
 %
-\definecolor{heading-color}{RGB}{40,40,40}
+\definecolor{heading-color}{HTML}{$if(heading-color)$$heading-color$$else$002060$endif$}
 % By default, the KOMA-Script classes will typeset sectioning headings in
 % sans-serif. Use the normal body font for headings.
-\addtokomafont{disposition}{\normalfont\color{heading-color}\bfseries}
+\addtokomafont{disposition}{\normalfont\bfseries}
+% # (section/chapter) and ## (subsection) → navy, ### and below → black
+\addtokomafont{section}{\color{heading-color}}
+\addtokomafont{subsection}{\color{heading-color}}
+\addtokomafont{subsubsection}{\color{black}}
+\addtokomafont{paragraph}{\color{black}}
+\addtokomafont{subparagraph}{\color{black}}
 
 %
 % variables for title, author and date
@@ -932,12 +950,67 @@ $if(watermark)$
 \SetWatermarkScale{.5}
 $endif$
 
+%
+% Chapter divider pages
+%
+$if(chapter-divider)$
+\usepackage{etoc}
+
+\newcounter{localsubsec}
+\definecolor{chapterboxcolor}{RGB}{120,120,120}
+\newif\iffirstsection\firstsectiontrue
+
+\let\originalKOMAsection\section
+\RenewDocumentCommand\section{s o m}{%
+  \IfBooleanTF{#1}{%
+    \originalKOMAsection*{#3}%
+  }{%
+    \thispagestyle{empty}%
+    \refstepcounter{section}%
+    \vspace*{2.5cm}%
+    \begin{center}%
+      \colorbox{chapterboxcolor}{%
+        \parbox[c][4.2cm][c]{5.8cm}{%
+          \centering\color{white}%
+          \fontsize{32}{40}\selectfont\bfseries 제\thesection 장%
+        }%
+      }\\[1.5cm]%
+      {\fontsize{26}{34}\selectfont\bfseries #3}%
+    \end{center}%
+    \par\vspace{0.4cm}%
+    \noindent\rule{\linewidth}{2pt}%
+    \par\vspace{0.8cm}%
+    \phantomsection%
+    \addcontentsline{toc}{section}{\protect\numberline{\thesection}#3}%
+    \begin{center}%
+    \begin{minipage}{0.85\linewidth}%
+    \normalfont%
+    \etocsetstyle{section}{}{}{}{}%
+    \etocsetstyle{subsection}%
+      {\setcounter{localsubsec}{0}}%
+      {}%
+      {%
+        \stepcounter{localsubsec}%
+        \normalsize 제\arabic{localsubsec}절\enspace\etocname\\[12pt]%
+      }%
+      {}%
+    \etocsettocstyle{}{}%
+    \etocsetnexttocdepth{subsection}%
+    \localtableofcontents%
+    \end{minipage}%
+    \end{center}%
+    \clearpage%
+    \iffirstsection\setcounter{page}{1}\firstsectionfalse\else\addtocounter{page}{-1}\fi%
+  }%
+}
+$endif$
+
 \begin{document}
 
 $if(titlepage)$
 \begin{titlepage}
 $if(titlepage-background)$
-\newgeometry{top=2cm, right=4cm, bottom=3cm, left=4cm}
+\newgeometry{top=2cm, right=1.5cm, bottom=3cm, left=1.5cm}
 $else$
 \newgeometry{left=6cm}
 $endif$
@@ -950,51 +1023,67 @@ $if(titlepage-background)$
 $endif$
 \newcommand{\colorRule}[3][black]{\textcolor[HTML]{#1}{\rule{#2}{#3}}}
 \begin{flushleft}
+$if(titlepage-background)$
 \noindent
 \\[-1em]
+$else$
+$if(subtitle)$
+\noindent\mbox{}\hfill{\large \textsf{$subtitle$}}\\[0.4em]
+$else$
+\noindent
+\\[-1em]
+$endif$
+$endif$
+$if(titlepage-background)$
+% The titlepage with a background image has other text spacing and text size
+{
+  \color[HTML]{$if(titlepage-text-color)$$titlepage-text-color$$else$5F5F5F$endif$}
+  \setstretch{1.3}
+$if(titlepage-title-vspace)$
+  \vspace*{$titlepage-title-vspace$}
+$else$
+  \vfill
+$endif$
+  \noindent{\colorRule[$if(titlepage-rule-color)$$titlepage-rule-color$$else$435488$endif$]{\textwidth}{$if(titlepage-rule-height)$$titlepage-rule-height$$else$4$endif$pt}}
+  \par\vskip 0.5em
+  \begin{flushright}{\fontsize{34}{44}\selectfont\textbf{\textsf{$title$}}}\end{flushright}
+  \vskip 0.5em
+  \noindent{\colorRule[$if(titlepage-rule-color)$$titlepage-rule-color$$else$435488$endif$]{\textwidth}{$if(titlepage-rule-height)$$titlepage-rule-height$$else$4$endif$pt}}
+  $if(subtitle)$
+  \vskip 1em
+  \noindent\hfill{\LARGE\textsf{$subtitle$}}
+  $endif$
+  \vskip 10em
+  \noindent\hfill{\LARGE\textsf{$for(author)$$author$$sep$, $endfor$}}
+  \vskip 3em
+  \noindent\hfill{\Large\textsf{$date$}}
+  \vfill
+}
+$else$
 \color[HTML]{$if(titlepage-text-color)$$titlepage-text-color$$else$5F5F5F$endif$}
 \makebox[0pt][l]{\colorRule[$if(titlepage-rule-color)$$titlepage-rule-color$$else$435488$endif$]{1.3\textwidth}{$if(titlepage-rule-height)$$titlepage-rule-height$$else$4$endif$pt}}
 \par
 \noindent
-
-$if(titlepage-background)$
-% The titlepage with a background image has other text spacing and text size
-{
-  \setstretch{2}
-  \vfill
-  \vskip -8em
-  \noindent {\huge \textbf{\textsf{$title$}}}
-  $if(subtitle)$
-  \vskip 1em
-  {\Large \textsf{$subtitle$}}
-  $endif$
-  \vskip 2em
-  \noindent {\Large \textsf{$for(author)$$author$$sep$, $endfor$} \vskip 0.6em \textsf{$date$}}
-  \vfill
-}
-$else$
 {
   \setstretch{1.4}
   \vfill
-  \noindent {\huge \textbf{\textsf{$title$}}}
-  $if(subtitle)$
-  \vskip 1em
-  {\Large \textsf{$subtitle$}}
+  \noindent {\fontsize{36}{46}\selectfont \textbf{\textsf{$title$}}}
+  \vskip 2.5em
+  $if(date)$
+  \noindent {\Large \textsf{$date$}}
+  \vskip 0.8em
   $endif$
-  \vskip 2em
   \noindent {\Large \textsf{$for(author)$$author$$sep$, $endfor$}}
   \vfill
 }
 $endif$
 
 $if(titlepage-logo)$
-\noindent
-\includegraphics[width=$if(logo-width)$$logo-width$$else$35mm$endif$, left]{$titlepage-logo$}
-$endif$
-
-$if(titlepage-background)$
-$else$
-\textsf{$date$}
+\begin{tikzpicture}[remember picture,overlay]
+  \node[anchor=south, yshift=1.5cm] at (current page.south) {
+    \includegraphics[width=$if(logo-width)$$logo-width$$else$60mm$endif$]{$titlepage-logo$}
+  };
+\end{tikzpicture}
 $endif$
 \end{flushleft}
 \end{titlepage}
@@ -1035,9 +1124,11 @@ $if(toccolor)$
 $endif$
 $endif$
 \setcounter{tocdepth}{$toc-depth$}
+\pagestyle{empty}
 \tableofcontents
 $if(toc-own-page)$
 \newpage
+\pagestyle{eisvogel-header-footer}
 $endif$
 }
 $endif$

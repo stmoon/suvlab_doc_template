@@ -1,5 +1,6 @@
-# suvlab_doc_template
-SUVLab Document Template
+# SUVLabs Document Template
+
+Markdown 파일을 PDF로 변환하는 문서 템플릿 도구입니다. Docker 기반으로 동작하며 보고서, 시험지, 논문(IEEE) 세 가지 포맷을 지원합니다.
 
 ## Requirements
 
